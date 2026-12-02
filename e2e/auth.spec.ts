@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { SEED_PASSWORD, SEED_USERS, signIn, signUp, uniqueEmail } from './helpers/auth';
 
 test.describe('Authentication', () => {

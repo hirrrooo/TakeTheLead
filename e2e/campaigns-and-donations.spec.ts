@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 function parseUsdCents(text: string): number {
 	const match = text.match(/\$([\d,]+\.\d{2})/);

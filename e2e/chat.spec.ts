@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test.describe('Help chat assistant', () => {
 	test('opens, closes with Escape, and answers funding help requests', async ({ page }) => {

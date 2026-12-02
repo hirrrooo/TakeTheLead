@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test.describe('Navigation and public pages', () => {
 	test('root redirects unauthenticated visitors to login', async ({ page }) => {
