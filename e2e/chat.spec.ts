@@ -20,8 +20,17 @@ test.describe('Help chat assistant', () => {
 		await chatPanel.getByRole('button', { name: 'Help paying my vet bill' }).click();
 
 		await expect(chatPanel.getByText('Thinking…')).toBeHidden({ timeout: 15_000 });
-		// Bot responds with funding guidance/options (works deterministically without LLM)
-		await expect(chatPanel).toContainText(/vet|bill|care|help|cost|funding/i);
+		await expect(chatPanel).toContainText('To find the best matches, tell me your');
+		await expect(chatPanel).toContainText('ZIP code');
+
+		// Follow up with pet, care, cost, and ZIP to verify DB-backed funding sources render
+		const input = chatPanel.locator('#chat-message');
+		await input.fill('My dog needs surgery, about $2,500, ZIP 23666.');
+		await input.press('Enter');
+
+		await expect(chatPanel.getByText('Thinking…')).toBeHidden({ timeout: 15_000 });
+		await expect(chatPanel).toContainText('Here are some places that may help with your vet bill');
+		await expect(chatPanel.locator('a[href^="https://"]').first()).toBeVisible();
 	});
 
 	test('symptom checklist escalates emergency symptoms immediately', async ({ page }) => {
