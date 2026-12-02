@@ -72,7 +72,7 @@ test.describe('Owner dashboard campaign lifecycle', () => {
 		// Return to dashboard to pause and resume
 		await page.goto('/dashboard', { waitUntil: 'networkidle' });
 		await page.getByRole('button', { name: 'Pause campaign' }).click();
-		await expect(page.getByRole('status')).toContainText('Campaign paused.');
+		await expect(page.getByRole('status').filter({ hasText: 'Campaign paused.' })).toBeVisible();
 		await expect(page.getByText('PAUSED', { exact: true })).toBeVisible();
 
 		await page.getByRole('button', { name: 'Resume campaign' }).click();
