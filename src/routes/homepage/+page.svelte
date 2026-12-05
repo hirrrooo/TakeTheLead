@@ -42,7 +42,7 @@
 		{ label: 'Veterinary Costs and Why', href: '/vetcosts' },
 		{ label: 'Pet Insurance', href: '/petinsurance' },
 		{ label: 'Pet Credit Cards', href: '/creditcards' },
-		{ label: 'Additional Information', href: '/contact-us' }
+		{ label: 'Additional Information', href: '/addinfo' }
 	];
 
 	let copiedId = $state<string | null>(null);
