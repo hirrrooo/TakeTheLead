@@ -60,6 +60,12 @@ build/
 out/
 coverage/
 
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
 # Claude Code and OpenCode local config / session context
 .claude/
 .opencode/

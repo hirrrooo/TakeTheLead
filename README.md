@@ -128,19 +128,22 @@ Running the local setup above also gives VS Code access to project dependencies,
 
 ## Useful commands
 
-| Command                  | Action                                                  |
-| ------------------------ | ------------------------------------------------------- |
-| `npm run check`          | Check Svelte and TypeScript                             |
-| `npm run lint`           | Check formatting and lint                               |
-| `npm run format`         | Format with Prettier                                    |
-| `npm run build`          | Build the app                                           |
-| `npm run db:migrate`     | Create and apply a migration from schema changes        |
-| `npm run db:deploy`      | Apply committed migrations (what CI and production use) |
-| `npm run db:seed`        | Load the demo data (idempotent)                         |
-| `npm run db:studio`      | Browse the local database                               |
-| `npm run db:reset`       | Drop, re-migrate, and re-seed the local database        |
-| `npm run db:export-sql`  | Write `.db-output/seed.sql` from the current database   |
-| `npm run db:clean`       | Delete the gitignored `.db-output/` directory           |
-| `npm run db:check-links` | Re-check funding and hospital links                     |
+| Command                  | Action                                                   |
+| ------------------------ | -------------------------------------------------------- |
+| `npm run check`          | Check Svelte and TypeScript                              |
+| `npm run lint`           | Check formatting and lint                                |
+| `npm run format`         | Format with Prettier                                     |
+| `npm run build`          | Build the app                                            |
+| `npm test`               | Run unit and integration tests                           |
+| `npm run test:e2e`       | Run Playwright end-to-end tests (isolated E2E SQLite DB) |
+| `npm run test:e2e:ui`    | Open Playwright interactive test runner UI               |
+| `npm run db:migrate`     | Create and apply a migration from schema changes         |
+| `npm run db:deploy`      | Apply committed migrations (what CI and production use)  |
+| `npm run db:seed`        | Load the demo data (idempotent)                          |
+| `npm run db:studio`      | Browse the local database                                |
+| `npm run db:reset`       | Drop, re-migrate, and re-seed the local database         |
+| `npm run db:export-sql`  | Write `.db-output/seed.sql` from the current database    |
+| `npm run db:clean`       | Delete the gitignored `.db-output/` directory            |
+| `npm run db:check-links` | Re-check funding and hospital links                      |
 
 Pull requests apply database migrations, then run the check, lint, and build commands automatically.
