@@ -1,0 +1,33 @@
+erDiagram
+    USER {
+        string id PK
+        string email UK
+        string name
+        boolean emailVerified
+        boolean isModerator "gates review queue"
+        boolean isSystem "seeded orphan owner"
+    }
+    SESSION {
+        string id PK
+        datetime expiresAt
+        string token UK
+        string userId FK
+        string ipAddress
+        string userAgent
+    }
+    ACCOUNT {
+        string id PK
+        string providerId "google, email.."
+        string userId FK
+        string accessToken
+        string password
+    }
+    VERIFICATION {
+        string id PK
+        string value
+        datetime expiresAt
+        string identifier
+    }
+
+    USER ||--o{ SESSION : "has"
+    USER ||--o{ ACCOUNT : "auth providers"

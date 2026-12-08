@@ -1,0 +1,81 @@
+erDiagram
+    USER {
+        string id PK
+        string email UK
+    }
+    PET {
+        string id PK
+        string name
+        string species
+        string ownerId FK
+    }
+    CAMPAIGN {
+        string id PK
+        string slug UK
+        string title
+        string status "DRAFT..ARCHIVED"
+        string visibility "PUBLIC UNLISTED PRIVATE"
+        int goalAmountCents
+        int raisedCents "cache only"
+        int billAmountCents
+        boolean isOwnerAnonymous
+        string vetHospitalId FK
+        string ownerId FK
+    }
+    CAMPAIGN_PET {
+        string campaignId PK, FK
+        string petId PK, FK
+        string role "PRIMARY SECONDARY"
+    }
+    CAMPAIGN_MEMBER {
+        string campaignId PK, FK
+        string userId PK, FK
+        string role "OWNER MANAGER VIEWER"
+        string status "PENDING..REVOKED"
+        string invitedById FK
+    }
+    CAMPAIGN_IMAGE {
+        string id PK
+        string url
+        int sortOrder
+        string campaignId FK
+    }
+    DONATION {
+        string id PK
+        int amountCents
+        string status "PENDING..CANCELLED"
+        string provider "MANUAL STRIPE CASH.."
+        boolean isAnonymous
+        string donorUserId FK
+        string campaignId FK
+    }
+    PROMISE_TO_PAY {
+        string id PK
+        string campaignId FK "unique, 1:1, required to publish"
+        int billAmountCents
+        int ownerMaxObligationCents
+        boolean accepted
+        string acceptedBy FK
+    }
+    CAMPAIGN_REVIEW {
+        string id PK
+        string decision "APPROVED REJECTED CHANGES"
+        string reason
+        string reviewerId FK
+        string campaignId FK
+    }
+
+    USER ||--o{ PET : "owns"
+    USER ||--o{ CAMPAIGN : "CampaignOwner"
+    USER ||--o{ CAMPAIGN_MEMBER : "member"
+    USER ||--o{ CAMPAIGN_MEMBER : "invitedBy (audit only)"
+    USER ||--o{ DONATION : "donor (optional)"
+    USER ||--o{ CAMPAIGN_REVIEW : "reviewer (moderator action)"
+    USER ||--o{ PROMISE_TO_PAY : "acceptedBy (optional)"
+    CAMPAIGN ||--o{ CAMPAIGN_PET : "features"
+    PET ||--o{ CAMPAIGN_PET : "appears in"
+    CAMPAIGN ||--o{ CAMPAIGN_MEMBER : "team"
+    CAMPAIGN ||--o{ CAMPAIGN_IMAGE : "gallery"
+    CAMPAIGN ||--o{ DONATION : "receives"
+    CAMPAIGN ||--o{ CAMPAIGN_REVIEW : "moderation history"
+    CAMPAIGN ||--|| PROMISE_TO_PAY : "accepted promise"

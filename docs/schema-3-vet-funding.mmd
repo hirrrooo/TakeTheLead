@@ -1,0 +1,52 @@
+erDiagram
+    USER {
+        string id PK
+        string email UK
+    }
+    CAMPAIGN {
+        string id PK
+        string slug UK
+        string title
+        string vetHospitalId FK
+    }
+    VET_HOSPITAL {
+        string id PK
+        string name
+        string postalCode "ZIP, searchable"
+        boolean is24Hour
+        boolean isEmergency
+        boolean isLowCost
+        string priceTier "LOW MODERATE HIGH"
+        boolean isVerified
+        string createdById FK
+    }
+    VET_RECORD {
+        string id PK
+        string kind "ESTIMATE INVOICE RECEIPT RECORD"
+        int amountCents
+        string documentUrl "signed URLs"
+        boolean isVerified
+        string hospitalId FK
+        string verifiedById FK
+        string uploadedById FK
+        string campaignId FK
+    }
+    FUNDING_SOURCE {
+        string id PK
+        string name
+        string url UK
+        string category "GRANT CHARITY CREDIT.."
+        string scope "NATIONAL VA HAMPTON_ROADS"
+        int maxAwardCents
+        boolean isVerified
+        datetime lastCheckedAt
+        string createdById FK
+    }
+
+    USER ||--o{ VET_HOSPITAL : "createdBy (audit only)"
+    USER ||--o{ FUNDING_SOURCE : "createdBy (audit only)"
+    USER ||--o{ VET_RECORD : "uploadedBy (audit only)"
+    USER ||--o{ VET_RECORD : "verifiedBy (moderator action)"
+    VET_HOSPITAL ||--o{ CAMPAIGN : "vetHospitalId"
+    VET_HOSPITAL ||--o{ VET_RECORD : "issued by"
+    CAMPAIGN ||--o{ VET_RECORD : "documents"

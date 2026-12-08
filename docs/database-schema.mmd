@@ -1,0 +1,194 @@
+erDiagram
+    %% ---------- Better Auth ----------
+    USER {
+        string id PK
+        string email UK
+        string name
+        boolean emailVerified
+        boolean isModerator "gates review queue"
+        boolean isSystem "seeded orphan owner"
+        datetime createdAt
+        datetime updatedAt
+    }
+    SESSION {
+        string id PK
+        datetime expiresAt
+        string token UK
+        string userId FK
+        string ipAddress
+        string userAgent
+    }
+    ACCOUNT {
+        string id PK
+        string providerId
+        string userId FK
+        string accessToken
+        string refreshToken
+        string password
+    }
+    VERIFICATION {
+        string id PK
+        string value
+        datetime expiresAt
+        string identifier
+        string idempotencyKey
+    }
+
+    %% ---------- Core app ----------
+    PET {
+        string id PK
+        string name
+        string species
+        string breed
+        datetime dateOfBirth
+        string photoUrl
+        datetime archivedAt
+        string ownerId FK
+    }
+    CAMPAIGN {
+        string id PK
+        string slug UK
+        string title
+        string body
+        string status "DRAFT..ARCHIVED"
+        string visibility "PUBLIC UNLISTED PRIVATE"
+        int goalAmountCents
+        datetime deadline
+        int raisedCents "cache only"
+        int billAmountCents
+        boolean allowGuestDonations
+        boolean isOwnerAnonymous
+        string vetHospitalId FK
+        string ownerId FK
+        datetime publishedAt
+        datetime closedAt
+        datetime deletedAt
+    }
+    CAMPAIGN_PET {
+        string campaignId PK, FK
+        string petId PK, FK
+        string role "PRIMARY SECONDARY"
+    }
+    CAMPAIGN_MEMBER {
+        string campaignId PK, FK
+        string userId PK, FK
+        string role "OWNER MANAGER VIEWER"
+        string status "PENDING ACCEPTED DECLINED REVOKED"
+        string invitedById FK
+        datetime joinedAt
+    }
+    CAMPAIGN_IMAGE {
+        string id PK
+        string url
+        int sortOrder
+        int widthPx
+        int heightPx
+        string campaignId FK
+    }
+    DONATION {
+        string id PK
+        string donorUserId FK
+        string donorName
+        boolean isAnonymous
+        int amountCents
+        string currency
+        int feeCents
+        string status "PENDING..CANCELLED"
+        string provider "MANUAL STRIPE CASH.."
+        string providerRef UK
+        string receiptNumber UK
+        datetime completedAt
+        datetime refundedAt
+        string campaignId FK
+    }
+
+    %% ---------- Vet / funding ----------
+    VET_HOSPITAL {
+        string id PK
+        string name
+        string postalCode "ZIP, searchable"
+        string phone
+        boolean is24Hour
+        boolean isEmergency
+        boolean isLowCost
+        string priceTier "LOW MODERATE HIGH"
+        boolean isVerified
+        float latitude
+        float longitude
+        string createdById FK
+        datetime deletedAt
+    }
+    VET_RECORD {
+        string id PK
+        string hospitalId FK
+        string hospitalName "free-text fallback"
+        string kind "ESTIMATE INVOICE RECEIPT RECORD"
+        int amountCents
+        string invoiceNumber
+        string documentUrl "signed URLs"
+        boolean isVerified
+        string verifiedById FK
+        string uploadedById FK
+        string campaignId FK
+    }
+    FUNDING_SOURCE {
+        string id PK
+        string name
+        string url UK
+        string category "GRANT CHARITY CREDIT.."
+        string scope "NATIONAL VIRGINIA HAMPTON_ROADS"
+        int maxAwardCents
+        boolean incomeRestricted
+        boolean vetMustApply
+        boolean isVerified
+        datetime lastCheckedAt
+        datetime retiredAt
+        string createdById FK
+    }
+    PROMISE_TO_PAY {
+        string id PK
+        string campaignId PK "1:1 with Campaign, required to publish"
+        int billAmountCents
+        int ttlCoversCents
+        int ownerMaxObligationCents
+        string ttlCoversText
+        string ownerObligationText
+        boolean accepted
+        string acceptedBy FK
+        string termsVersion
+    }
+    CAMPAIGN_REVIEW {
+        string id PK
+        string decision "APPROVED REJECTED CHANGES_REQUESTED"
+        string reason
+        string reviewerId FK
+        datetime createdAt
+        string campaignId FK
+    }
+
+    %% ---------- Relationships ----------
+    USER ||--o{ SESSION : "has"
+    USER ||--o{ ACCOUNT : "auth providers"
+    USER ||--o{ PET : "owns"
+    USER ||--o{ CAMPAIGN : "CampaignOwner"
+    USER ||--o{ CAMPAIGN_MEMBER : "member"
+    USER ||--o{ CAMPAIGN_MEMBER : "invitedBy (audit only)"
+    USER ||--o{ DONATION : "donor (optional)"
+    USER ||--o{ CAMPAIGN_REVIEW : "reviewer (moderator action)"
+    USER ||--o{ VET_HOSPITAL : "createdBy (audit only)"
+    USER ||--o{ FUNDING_SOURCE : "createdBy (audit only)"
+    USER ||--o{ VET_RECORD : "uploadedBy (audit only)"
+    USER ||--o{ VET_RECORD : "verifiedBy (moderator action)"
+    USER ||--o{ PROMISE_TO_PAY : "acceptedBy (optional)"
+
+    CAMPAIGN ||--o{ CAMPAIGN_PET : "features"
+    PET ||--o{ CAMPAIGN_PET : "appears in"
+    CAMPAIGN ||--o{ CAMPAIGN_MEMBER : "team"
+    CAMPAIGN ||--o{ CAMPAIGN_IMAGE : "gallery"
+    CAMPAIGN ||--o{ DONATION : "receives"
+    CAMPAIGN ||--o{ VET_RECORD : "documents"
+    CAMPAIGN ||--o{ CAMPAIGN_REVIEW : "moderation history"
+    CAMPAIGN ||--|| PROMISE_TO_PAY : "accepted promise"
+
+    VET_HOSPITAL ||--o{ CAMPAIGN : "vetHospitalId"
+    VET_HOSPITAL ||--o{ VET_RECORD : "issued by"
