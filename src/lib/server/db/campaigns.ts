@@ -171,7 +171,11 @@ export async function createCampaign(ownerId: string, draft: CampaignDraft) {
 				body: draft.summary,
 				goalAmountCents: draft.goalAmountCents,
 				ownerId,
-				status: 'PENDING_REVIEW',
+				// Moderation is switched off for now: campaigns publish straight away.
+				// The CampaignReview table, `moderateCampaign` and the review UI are all
+				// still in place, so flipping this back to 'PENDING_REVIEW' re-enables
+				// the queue without a migration.
+				status: 'APPROVED',
 				publishedAt: start,
 				deadline,
 				members: {

@@ -110,6 +110,8 @@ export interface SeedHospital {
 	isVerified: boolean;
 	latitude: number | null;
 	longitude: number | null;
+	/// Provenance only, and always a moderator account: the directory is curated
+	/// staff data, not something an owner contributes. See TTL-208.
 	createdById: string;
 }
 
@@ -235,7 +237,7 @@ export const seedHospitals: SeedHospital[] = [
 		isVerified: true,
 		latitude: 36.7228,
 		longitude: -76.2297,
-		createdById: 'seed_maria'
+		createdById: 'seed_mod'
 	},
 	{
 		id: 'seed_hosp_dogandcat',
@@ -258,7 +260,7 @@ export const seedHospitals: SeedHospital[] = [
 		isVerified: true,
 		latitude: 36.8601,
 		longitude: -76.2954,
-		createdById: 'seed_maria'
+		createdById: 'seed_mod'
 	},
 	{
 		id: 'seed_hosp_ghent',
@@ -281,7 +283,7 @@ export const seedHospitals: SeedHospital[] = [
 		isVerified: true,
 		latitude: 36.8588,
 		longitude: -76.2971,
-		createdById: 'seed_pat'
+		createdById: 'seed_mod'
 	},
 	{
 		id: 'seed_hosp_midway',
@@ -304,7 +306,7 @@ export const seedHospitals: SeedHospital[] = [
 		isVerified: true,
 		latitude: 36.7651,
 		longitude: -76.2441,
-		createdById: 'seed_pat'
+		createdById: 'seed_mod'
 	},
 	{
 		id: 'seed_hosp_edinburgh',
@@ -326,7 +328,7 @@ export const seedHospitals: SeedHospital[] = [
 		isVerified: true,
 		latitude: 36.6747,
 		longitude: -76.2712,
-		createdById: 'seed_maria'
+		createdById: 'seed_mod'
 	},
 
 	// ---- Low-cost / nonprofit ----

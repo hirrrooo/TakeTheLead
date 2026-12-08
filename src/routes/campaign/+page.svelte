@@ -114,7 +114,7 @@
 					/>
 				</label>
 				<p class="text-sm text-muted-foreground">
-					Campaigns are reviewed before going live and run for 30 days from the selected start date.
+					Campaigns go live on the start date you pick and run for 30 days from it.
 				</p>
 				{#if form?.createError}
 					<p class="text-sm text-destructive" role="alert">{form.createError}</p>

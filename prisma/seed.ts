@@ -91,6 +91,18 @@ function validateData(): void {
 		'every hospital needs a 5-digit ZIP and a (757) 555-0123 style phone'
 	);
 
+	// The hospital and funding directories are staff-curated, not owner-supplied,
+	// so nothing in them may be attributed to an ordinary user account.
+	const moderatorIds = new Set(seedUsers.filter((u) => u.isModerator).map((u) => u.id));
+	assert(
+		seedHospitals.every((h) => moderatorIds.has(h.createdById)),
+		'every seeded hospital must be created by a moderator account — the directory is curated, not owner-contributed'
+	);
+	assert(
+		seedFundingSources.every((f) => moderatorIds.has(f.createdById)),
+		'every seeded funding source must be created by a moderator account'
+	);
+
 	const campaignIds = new Set(seedCampaigns.map((c) => c.id));
 	for (const p of seedPromisesToPay) {
 		assert(campaignIds.has(p.campaignId), `promise ${p.id} points at an unknown campaign`);
@@ -158,8 +170,9 @@ async function seedHospitalsDirectory(): Promise<number> {
 	for (const h of seedHospitals) {
 		await db.vetHospital.upsert({ where: { id: h.id }, update: { ...h }, create: { ...h } });
 	}
-	// Hygiene timestamps are stamped here rather than stored in the data file, so
-	// CHECKED_AT stays the single provenance knob.
+	// Verification timestamps are stamped here rather than stored in the data file,
+	// so CHECKED_AT stays the single provenance knob. Seeded listings are all
+	// moderator-curated real practices, so isVerified is honest for every one.
 	await db.vetHospital.updateMany({
 		where: { id: { in: seedHospitals.filter((h) => h.isVerified).map((h) => h.id) } },
 		data: { verifiedAt: CHECKED_AT, lastCheckedAt: CHECKED_AT }

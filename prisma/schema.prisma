@@ -293,10 +293,13 @@ model VetHospital {
   notes         String?
   services      String? /// comma-separated, e.g. "Surgery, Imaging, Oncology"
 
-  /// Directory hygiene: a human checked the listing's phone/ZIP/link (TTL-208).
+  /// A moderator confirmed this hospital is a real, contactable practice and
+  /// belongs in the public directory (TTL-208). Only the moderation UI sets it —
+  /// db:check-links writes lastCheckedAt but never this, since a 200 response is
+  /// not a human decision. Unverified rows stay out of owner-facing listings.
   isVerified    Boolean   @default(false)
   verifiedAt    DateTime?
-  lastCheckedAt DateTime?
+  lastCheckedAt DateTime? /// refreshed by db:check-links on every re-check
 
   latitude  Float?
   longitude Float?
@@ -351,8 +354,9 @@ model VetRecord {
 }
 
 /// A real grant, charity, low-cost clinic, or financing option an owner can use.
-/// verifiedAt is only set once a human has loaded the URL and confirmed it works
-/// (TTL-208); lastCheckedAt is refreshed on every re-check (TTL-308).
+/// isVerified/verifiedAt are a moderator's decision that the organisation is real
+/// and worth listing (TTL-208); lastCheckedAt is refreshed mechanically on every
+/// re-check (TTL-308) and proves only that the URL resolved.
 model FundingSource {
   id   String @id @default(cuid())
   name String
@@ -376,7 +380,7 @@ model FundingSource {
   vetMustApply     Boolean @default(false) /// the clinic, not the owner, submits
 
   isVerified    Boolean   @default(false)
-  verifiedAt    DateTime? /// set when a human confirmed the link resolves
+  verifiedAt    DateTime? /// set when a moderator approved the listing
   lastCheckedAt DateTime?
   verifyNote    String? /// e.g. "loaded 2026-10-09, application form present"
 

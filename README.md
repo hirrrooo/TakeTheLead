@@ -100,11 +100,12 @@ Funding sources and vet hospitals are only useful if their links still resolve:
 ```bash
 npm run db:check-links                      # report only
 npm run db:check-links -- --stamp           # also write lastCheckedAt
-npm run db:check-links -- --stamp --verified   # and verifiedAt, for links that passed
 npm run db:check-links -- --table=funding   # just one directory
 ```
 
-A 200 only proves the domain resolves. Several permanently closed pet funds still serve a healthy-looking page saying so, so the script greps page text for "permanently closed" / "dissolved" style wording and prints the sentence it matched. That is a heuristic in both directions — it can fire on a rescue's own story text, and a 403 is often just bot protection on a site that is fine. Read the snippet before changing a row, and pass `--verified` deliberately; the script never marks a link verified on its own.
+A 200 only proves the domain resolves. Several permanently closed pet funds still serve a healthy-looking page saying so, so the script greps page text for "permanently closed" / "dissolved" style wording and prints the sentence it matched. That is a heuristic in both directions — it can fire on a rescue's own story text, and a 403 is often just bot protection on a site that is fine. Read the snippet before changing a row.
+
+The script never touches `isVerified` or `verifiedAt`. Those mean a moderator confirmed the organisation is real and worth listing, which a link checker cannot decide — it has no moderator identity to record. Set them from the moderation UI instead.
 
 ## `/database-test`
 

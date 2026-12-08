@@ -5,7 +5,6 @@
  *
  *   npm run db:check-links              # report only
  *   npm run db:check-links -- --stamp   # also write lastCheckedAt
- *   npm run db:check-links -- --stamp --verified   # and verifiedAt, for links that passed
  *   npm run db:check-links -- --table=funding      # just one directory
  *
  * What this can and cannot tell you
@@ -17,8 +16,9 @@
  * wording and prints the sentence it matched — but that is a heuristic in both
  * directions: it can fire on a rescue's own story text, and a 403/429 is often
  * just bot protection on a site that is fine. Read the printed snippet (or open
- * the page) before changing a row, and pass --verified deliberately; the script
- * never marks a link verified on its own.
+ * the page) before changing a row. This script only ever writes lastCheckedAt:
+ * isVerified/verifiedAt mean a moderator confirmed the organisation, and a link
+ * checker has no moderator identity, so it must not set them.
  *
  * Runs on plain `node` (>= 18 for global fetch) with no Prisma client, so it
  * works on the Linux server as well as locally.
@@ -41,7 +41,6 @@ const ICONS = {
 const BLOCKED_CODES = new Set([401, 403, 429, 503]);
 const args = process.argv.slice(2);
 const STAMP = args.includes('--stamp');
-const STAMP_VERIFIED = args.includes('--verified');
 const onlyTable = flagValue('--table');
 
 function flagValue(name) {
@@ -210,9 +209,10 @@ function print(row, o) {
 async function stamp(table, id, o) {
 	const now = new Date().toISOString();
 	// Prisma stores these columns in camelCase, so the raw SQL must match.
+	// Only lastCheckedAt is ever written: a 200 proves the domain resolves, which
+	// is a re-check, not a verification. isVerified/verifiedAt belong to a
+	// moderator, and this script has no moderator identity to record.
 	const sets = [`lastCheckedAt = '${now}'`];
-	// verifiedAt means "a human confirmed this", so it needs --verified too.
-	if (STAMP_VERIFIED && o.status === 'ok') sets.push(`verifiedAt = '${now}'`);
 	db.prepare(`UPDATE ${table} SET ${sets.join(', ')} WHERE id = ?`).run(id);
 }
 
